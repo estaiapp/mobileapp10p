@@ -1,11 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import PrimaryButton from '../components/PrimaryButton';
+import { Btn } from '../components/ui';
+import type { NavProps } from '../navigation';
 import { colors } from '../theme';
 
-type Props = { onNext: () => void };
-
-export default function OnboardingScreen({ onNext }: Props) {
+export default function OnboardingScreen({ go }: NavProps) {
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <View style={styles.imageBox}>
@@ -25,7 +24,7 @@ export default function OnboardingScreen({ onNext }: Props) {
         </Text>
 
         <View style={{ flex: 1 }} />
-        <PrimaryButton title="Next" onPress={onNext} />
+        <Btn title="Next" onPress={() => go('interests')} />
       </View>
     </SafeAreaView>
   );

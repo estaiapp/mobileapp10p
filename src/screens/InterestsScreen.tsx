@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import PrimaryButton from '../components/PrimaryButton';
+import { Btn } from '../components/ui';
+import type { NavProps } from '../navigation';
 import { colors } from '../theme';
-
-type Props = { onNext: () => void };
 
 const INTERESTS = [
   'User Interface',
@@ -17,7 +16,7 @@ const INTERESTS = [
   'Design Systems',
 ];
 
-export default function InterestsScreen({ onNext }: Props) {
+export default function InterestsScreen({ go }: NavProps) {
   const [selected, setSelected] = useState<string[]>([
     'User Interface',
     'User Research',
@@ -57,7 +56,7 @@ export default function InterestsScreen({ onNext }: Props) {
       </ScrollView>
 
       <View style={styles.footer}>
-        <PrimaryButton title="Next" onPress={onNext} />
+        <Btn title="Next" onPress={() => go('subscription')} />
       </View>
     </SafeAreaView>
   );

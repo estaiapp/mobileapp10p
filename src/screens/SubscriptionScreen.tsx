@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import PrimaryButton from '../components/PrimaryButton';
+import { Btn } from '../components/ui';
+import type { NavProps } from '../navigation';
 import { colors } from '../theme';
 
 type Plan = {
@@ -20,7 +21,7 @@ const PLANS: Plan[] = [
 
 const BENEFITS = ['Unlimited access', '200GB storage', 'Sync all your devices'];
 
-export default function SubscriptionScreen() {
+export default function SubscriptionScreen({ go }: NavProps) {
   const [selectedId, setSelectedId] = useState('yearly');
 
   return (
@@ -72,7 +73,13 @@ export default function SubscriptionScreen() {
       </View>
 
       <View style={styles.footer}>
-        <PrimaryButton title="Subscribe" onPress={() => console.log('Subscribe:', selectedId)} />
+        <Btn
+          title="Subscribe"
+          onPress={() => {
+            console.log('Subscribe:', selectedId);
+            go('login');
+          }}
+        />
       </View>
     </SafeAreaView>
   );
