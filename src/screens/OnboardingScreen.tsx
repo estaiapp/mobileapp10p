@@ -1,10 +1,33 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Btn } from '../components/ui';
 import type { NavProps } from '../navigation';
 import { colors } from '../theme';
 
+const SLIDES = [
+  {
+    title: 'Create a prototype in just a few minutes',
+    text: 'Enjoy these pre-made components and worry only about creating the best product ever.',
+  },
+  {
+    title: 'Chat with your team',
+    text: 'Send messages and discuss your projects in one place.',
+  },
+  {
+    title: 'Shop and discover events',
+    text: 'Find products, buy tickets and explore places on the map.',
+  },
+];
+
 export default function OnboardingScreen({ go }: NavProps) {
+  const [page, setPage] = useState(0);
+
+  const next = () => {
+    if (page < SLIDES.length - 1) return setPage(page + 1);
+    go('interests');
+  };
+
   return (
     <SafeAreaView style={styles.container} edges={['bottom']}>
       <View style={styles.imageBox}>
@@ -13,18 +36,18 @@ export default function OnboardingScreen({ go }: NavProps) {
 
       <View style={styles.content}>
         <View style={styles.dots}>
-          <View style={[styles.dot, styles.dotActive]} />
-          <View style={styles.dot} />
-          <View style={styles.dot} />
+          {SLIDES.map((slide, i) => (
+            <Pressable key={slide.title} onPress={() => setPage(i)} hitSlop={6}>
+              <View style={[styles.dot, i === page && styles.dotActive]} />
+            </Pressable>
+          ))}
         </View>
 
-        <Text style={styles.title}>Create a prototype in just a few minutes</Text>
-        <Text style={styles.subtitle}>
-          Enjoy these pre-made components and worry only about creating the best product ever.
-        </Text>
+        <Text style={styles.title}>{SLIDES[page].title}</Text>
+        <Text style={styles.subtitle}>{SLIDES[page].text}</Text>
 
         <View style={{ flex: 1 }} />
-        <Btn title="Next" onPress={() => go('interests')} />
+        <Btn title="Next" onPress={next} />
       </View>
     </SafeAreaView>
   );
@@ -32,12 +55,7 @@ export default function OnboardingScreen({ go }: NavProps) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.white },
-  imageBox: {
-    flex: 1.4,
-    backgroundColor: colors.placeholder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  imageBox: { flex: 1.4, backgroundColor: colors.placeholder, alignItems: 'center', justifyContent: 'center' },
   imageIcon: { fontSize: 40, opacity: 0.4 },
   content: { flex: 1, padding: 16, paddingTop: 24 },
   dots: { flexDirection: 'row', gap: 6, marginBottom: 16 },

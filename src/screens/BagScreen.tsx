@@ -1,71 +1,92 @@
-
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Btn, Header, Placeholder, Screen, c } from '../components/ui';
 import { BAG } from '../data';
+import { shop } from './ShopHomeScreen';
 import type { NavProps } from '../navigation';
 
+type Item = (typeof BAG)[number] & { image?: string };
+
+export const bag: { items: Item[] } = { items: BAG };
+
+const load = () => {
+  shop.bag.splice(0).forEach((p) => {
+    bag.items = bag.items.some((i) => i.id === p.title)
+      ? bag.items.map((i) => (i.id === p.title ? { ...i, qty: i.qty + 1 } : i))
+      : [...bag.items, { id: p.title, name: p.title, info: 'From shop', price: p.price, qty: 1, image: p.thumbnail }];
+  });
+  return bag.items;
+};
+
 export default function BagScreen({ go }: NavProps) {
-  const [items, setItems] = useState(BAG);
+  const [items, setItems] = useState<Item[]>(load);
 
-  const changeQty = (id: string, amount: number) => {
-    setItems((old) => old.map((item) =>
-      item.id === id
-        ? { ...item, qty: Math.max(1, item.qty + amount) }
-        : item
-    ));
-  };
+  useEffect(() => {
+    bag.items = items;
+    shop.count = items.reduce((sum, i) => sum + i.qty, 0);
+  }, [items]);
 
-  const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const changeQty = (id: string, amount: number) =>
+    setItems((old) => old.map((i) => (i.id === id ? { ...i, qty: Math.max(1, i.qty + amount) } : i)));
+
+  const remove = (id: string) => setItems((old) => old.filter((i) => i.id !== id));
+
+  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
   return (
     <Screen>
-      <Header title="My Bag" onBack={() => go('shop')} />
-      <ScrollView contentContainerStyle={{ padding: 16 }}>
+      <Header title="Your bag" onBack={() => go('shop')} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 16 }}>
         {items.map((item) => (
           <View key={item.id} style={s.item}>
-            <Placeholder style={{ width: 82, height: 90, borderRadius: 8 }} />
+            {item.image ? (
+              <Image source={{ uri: item.image }} style={s.image} />
+            ) : (
+              <Placeholder style={s.image} />
+            )}
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Text style={s.name}>{item.name}</Text>
-              <Text style={s.info}>{item.info}</Text>
-              <Text style={s.price}>€ {item.price.toFixed(2)}</Text>
-              <View style={s.qty}>
-                <Pressable onPress={() => changeQty(item.id, -1)}>
-                  <Ionicons name="remove-circle-outline" size={20} color={c.primary} />
-                </Pressable>
-                <Text style={s.qtyText}>{item.qty}</Text>
-                <Pressable onPress={() => changeQty(item.id, 1)}>
-                  <Ionicons name="add-circle-outline" size={20} color={c.primary} />
+              <View style={s.line}>
+                <Text style={[s.name, { flex: 1 }]}>{item.name}</Text>
+                <Pressable onPress={() => remove(item.id)} hitSlop={10}>
+                  <Ionicons name="close" size={16} color={c.muted} />
                 </Pressable>
               </View>
+              <Text style={s.info}>{item.info}</Text>
+              <View style={[s.line, { marginTop: 14 }]}>
+                <Pressable onPress={() => changeQty(item.id, -1)} style={s.round}>
+                  <Ionicons name="remove" size={14} color={c.primary} />
+                </Pressable>
+                <Text style={s.qtyText}>{item.qty}</Text>
+                <Pressable onPress={() => changeQty(item.id, 1)} style={s.round}>
+                  <Ionicons name="add" size={14} color={c.primary} />
+                </Pressable>
+                <View style={{ flex: 1 }} />
+                <Text style={s.name}>€ {(item.price * item.qty).toFixed(2)}</Text>
+              </View>
             </View>
-            <Pressable onPress={() => setItems((old) => old.filter((x) => x.id !== item.id))}>
-              <Ionicons name="close" size={18} color={c.muted} />
-            </Pressable>
           </View>
         ))}
       </ScrollView>
-      <View style={s.bottom}>
+      <View style={{ padding: 16 }}>
         <View style={s.total}>
-          <Text style={s.totalLabel}>Total</Text>
+          <Text style={s.info}>Total</Text>
           <Text style={s.totalPrice}>€ {total.toFixed(2)}</Text>
         </View>
-        <Btn title="Checkout" onPress={() => go('checkout')} />
+        <Btn title="Checkout" onPress={() => items.length > 0 && go('checkout')} />
       </View>
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
-  item: { flexDirection: 'row', marginBottom: 18, alignItems: 'flex-start' },
+  item: { flexDirection: 'row', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: c.border },
+  image: { width: 78, height: 84, borderRadius: 10, backgroundColor: c.soft },
+  line: { flexDirection: 'row', alignItems: 'center' },
   name: { fontSize: 12, fontWeight: '700', color: c.text },
-  info: { fontSize: 10, color: c.muted, marginTop: 4 },
-  price: { fontSize: 12, fontWeight: '800', color: c.text, marginTop: 6 },
-  qty: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-  qtyText: { fontSize: 12, color: c.text },
-  bottom: { padding: 16, borderTopWidth: 1, borderTopColor: c.border },
-  total: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 },
-  totalLabel: { fontSize: 13, fontWeight: '700', color: c.text },
+  info: { fontSize: 11, color: c.muted, marginTop: 3 },
+  round: { width: 22, height: 22, borderRadius: 11, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' },
+  qtyText: { fontSize: 12, color: c.text, marginHorizontal: 10 },
+  total: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   totalPrice: { fontSize: 15, fontWeight: '800', color: c.text },
 });

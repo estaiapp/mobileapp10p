@@ -1,4 +1,4 @@
-
+import React, { useEffect, useRef, useState } from 'react';
 import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,12 +20,22 @@ export default function ChatScreen({ go }: NavProps) {
   const [text, setText] = useState('');
   const list = useRef<FlatList<Msg>>(null);
 
-  const send = () => {
-    const t = text.trim();
+  const send = (value: string = text) => {
+    const t = value.trim();
     if (!t) return;
     setMsgs((m) => [...m, { id: String(Date.now()), mine: true, text: t }]);
     setText('');
     setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
+
+    // API: отправляем сообщение на тестовый сервер
+    fetch('https://jsonplaceholder.typicode.com/posts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: 'message', body: t, userId: 1 }),
+    })
+      .then((res) => res.json())
+      .then((data) => console.log('Отправлено:', data))
+      .catch(() => console.log('Ошибка отправки'));
   };
 
   return (
@@ -45,17 +55,19 @@ export default function ChatScreen({ go }: NavProps) {
           )}
         />
         <View style={s.inputRow}>
-          <Ionicons name="add" size={26} color={c.primary} />
+          <Pressable onPress={() => send('👍')} hitSlop={10}>
+            <Ionicons name="add" size={26} color={c.primary} />
+          </Pressable>
           <TextInput
             value={text}
             onChangeText={setText}
             placeholder="Type a message..."
             placeholderTextColor={c.muted}
-            onSubmitEditing={send}
+            onSubmitEditing={() => send()}
             style={s.input}
           />
           {text.trim().length > 0 && (
-            <Pressable onPress={send} style={s.send}>
+            <Pressable onPress={() => send()} style={s.send}>
               <Ionicons name="paper-plane" size={14} color="#fff" />
             </Pressable>
           )}

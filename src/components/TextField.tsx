@@ -13,7 +13,7 @@ export default function TextField({ label, secure, ...rest }: Props) {
 
   return (
     <View style={styles.wrap}>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={[styles.box, focused && styles.boxFocused]}>
         <TextInput
           placeholderTextColor={colors.muted}
